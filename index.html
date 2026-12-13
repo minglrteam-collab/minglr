@@ -49,7 +49,8 @@ nav button{flex:1;max-width:120px;background:none;border-radius:14px;font-size:1
 .hero svg{position:absolute;right:-36px;bottom:-30px;width:210px}
 .rules{list-style:none;padding:0;margin:16px 0}.rules li{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}.rules b{color:var(--acc);min-width:64px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600}.chk input{width:22px;height:22px;flex:none;margin-top:3px}
-.legal{font-size:13px;text-align:center}.legal a{color:var(--mute)}
+.legal{font-size:13px;text-align:center}
+.seg{display:flex;gap:6px;background:var(--soft);border-radius:999px;padding:4px;margin-top:16px}.seg button{flex:1;background:none;min-height:40px}.seg button.on{background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.08)}.legal a{color:var(--mute)}
 </style>
 <section id="s-welcome" class="scr hide">
 <div class="hero"><h2>From single to mingle</h2><p>A warm, safe place for the LGBTQ+ community to meet.</p>
@@ -59,11 +60,14 @@ nav button{flex:1;max-width:120px;background:none;border-radius:14px;font-size:1
 <li><b>Be you</b><span>Use a nickname. Photos are optional and can stay blurred until you match.</span></li>
 <li><b>Respect</b><span>No harassment, pressure, scams or outing anyone. Report and block are always one tap away.</span></li>
 </ul>
+<div class="seg" role="tablist"><button type="button" id="tabUp" class="on">Create account</button><button type="button" id="tabIn">Sign in</button></div>
 <form id="loginF" novalidate>
-<label for="email">Your email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-<label class="chk" style="margin-top:12px"><input type="checkbox" id="agree"> I am 18 or older and I agree to the Terms and Privacy Policy.</label>
-<p><button class="p" type="submit" id="loginBtn" style="width:100%">Send me a sign-in link</button></p>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+<label for="pass">Password</label><input id="pass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+<label class="chk" id="agreeRow" style="margin-top:12px"><input type="checkbox" id="agree"> I am 18 or older and I agree to the Terms and Privacy Policy.</label>
+<p><button class="p" type="submit" id="loginBtn" style="width:100%">Create my account</button></p>
 <p id="loginMsg" style="font-weight:700;text-align:center"></p>
+<p style="text-align:center;margin:0"><button type="button" class="flag" id="forgotBtn">Forgot password?</button></p>
 </form>
 <p class="legal"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
 </section>
@@ -234,7 +238,7 @@ async function init(){
  sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
  $('#supportTxt').textContent=C.supportEmail&&!/PASTE/.test(C.supportEmail)?'Support: '+C.supportEmail:'';
  const {data:{session}}=await sb.auth.getSession();clearTimeout(t);
- sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!me&&s)start(s);if(ev==='SIGNED_OUT'){me=null;show('welcome')}});
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(newPass,0)}if(ev==='SIGNED_IN'&&!me&&s)start(s);if(ev==='SIGNED_OUT'){me=null;show('welcome')}});
  if(session)start(session);else show('welcome');
 }
 async function start(session){me=session.user.id;myEmail=session.user.email||'';$('#hideBtn').classList.remove('hide');
@@ -250,14 +254,28 @@ async function loadPremium(){const {data}=await sb.rpc('am_premium');premium=!!d
  $('#rwBtn').classList.toggle('hide',false);}
 
 /* ---------- sign in ---------- */
-$('#loginF').addEventListener('submit',async e=>{e.preventDefault();const email=$('#email').value.trim();
- if(!$('#agree').checked){$('#loginMsg').textContent='Please confirm you are 18+ and accept the Terms.';return}
+let mode='up';
+function setMode(m){mode=m;$('#tabUp').classList.toggle('on',m==='up');$('#tabIn').classList.toggle('on',m==='in');
+ $('#agreeRow').classList.toggle('hide',m!=='up');$('#loginBtn').textContent=m==='up'?'Create my account':'Sign in';
+ $('#pass').setAttribute('autocomplete',m==='up'?'new-password':'current-password');$('#loginMsg').textContent=''}
+$('#tabUp').onclick=()=>setMode('up');$('#tabIn').onclick=()=>setMode('in');
+$('#loginF').addEventListener('submit',async e=>{e.preventDefault();const email=$('#email').value.trim(),password=$('#pass').value;
  if(!/^\S+@\S+\.\S+$/.test(email)){$('#loginMsg').textContent='Please enter a valid email.';return}
- $('#loginBtn').disabled=true;
- const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+ if(password.length<8){$('#loginMsg').textContent='Password must be at least 8 characters.';return}
+ if(mode==='up'&&!$('#agree').checked){$('#loginMsg').textContent='Please confirm you are 18+ and accept the Terms.';return}
+ $('#loginBtn').disabled=true;$('#loginMsg').textContent='';
+ const r=mode==='up'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
  $('#loginBtn').disabled=false;
- $('#loginMsg').textContent=error?'Could not send the link: '+error.message:'Check your inbox — tap the link we sent to sign in.'});
+ if(r.error){const m=r.error.message||'';$('#loginMsg').textContent=/already registered/i.test(m)?'This email already has an account — tap Sign in.':/invalid login/i.test(m)?'Wrong email or password.':m;return}
+ if(!r.data.session){$('#loginMsg').textContent='Check your inbox to confirm your email, then sign in.';return}
+ $('#pass').value='';if(!me)start(r.data.session)});
+$('#forgotBtn').addEventListener('click',async()=>{const email=$('#email').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(email)){$('#loginMsg').textContent='Type your email above first.';return}
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ $('#loginMsg').textContent=error?'Could not send the reset email right now. Please try again later.':'If that email has an account, a reset link is on its way.'});
 
+function newPass(){openOv(`<h3 style="font-size:24px">Choose a new password</h3><label for="np">New password</label><input id="np" type="password" autocomplete="new-password" minlength="8"><p><button class="p" id="npSave" style="width:100%">Save password</button></p><p id="npMsg"></p>`);
+ $('#npSave').onclick=async()=>{const p=$('#np').value;if(p.length<8){$('#npMsg').textContent='At least 8 characters.';return}const {error}=await sb.auth.updateUser({password:p});if(error){$('#npMsg').textContent=error.message;return}closeOv();toast('Password updated')}}
 /* ---------- profile setup ---------- */
 const tagBox=$('#fTags');tagBox.innerHTML=TAGS.map(t=>`<button type="button" class="tag" data-t="${esc(t)}">${esc(t)}</button>`).join('');
 tagBox.addEventListener('click',e=>{const b=e.target.closest('.tag');if(!b)return;if(!b.classList.contains('on')&&tagBox.querySelectorAll('.on').length>=6){toast('Pick up to 6');return}b.classList.toggle('on')});
