@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minglr — from single to mingle</title>
+<meta name="description" content="Minglr is a friendly dating app for the LGBTQ+ community. Swipe, match and chat — from single to mingle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6f1,#170f1d);--card:light-dark(#fff,#24182c);--ink:light-dark(#26131f,#f7ecf2);--mute:light-dark(#7a6370,#b9a4b3);--line:light-dark(#f0dcd6,#3a2943);--acc:#ff5a5f;--deep:light-dark(#3b1d4f,#3b1d4f);--soft:light-dark(#ffe4dc,#3a2032);--gold:#f5b301}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--soft);font-weight:700}
+button.p{background:var(--acc);color:#fff}button.g{background:var(--gold);color:#2a1a00}button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;font-size:16px;padding:11px 13px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+label{display:block;font-weight:700;margin:14px 0 6px}small,.mute{color:var(--mute)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px;position:sticky;top:0;background:var(--bg);z-index:5}
+.top h1{font-size:32px;color:var(--acc);flex:1}.top button{min-height:38px;padding:0 13px;font-size:14px}
+.pill{background:var(--gold);color:#2a1a00;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+main{flex:1;padding:0 16px 96px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;max-width:120px;background:none;border-radius:14px;font-size:14px;color:var(--mute);padding:0 6px}nav button.on{color:var(--acc);background:var(--soft)}
+.scr{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.panel{background:var(--card);border-radius:24px;padding:22px;border:1px solid var(--line)}
+.ttl{font-size:30px;margin:6px 0 2px}
+</style>
+<div class="app">
+<header class="top"><h1 id="brand">Minglr</h1><span id="proPill" class="pill hide">PREMIUM</span><button id="hideBtn" class="hide" title="Quick hide">Hide</button></header>
+<main>
+
+<section id="s-loading" class="scr"><div class="panel" style="text-align:center;margin-top:30px"><h2 style="font-size:28px">Loading Minglr…</h2><p id="loadmsg" class="mute">One moment</p></div></section>
+
+<section id="s-config" class="scr hide"><div class="panel" style="margin-top:30px"><h2 style="font-size:26px">Almost there</h2><p>Minglr isn't connected yet. Open <b>config.js</b> and paste your Supabase and Paddle keys, as shown in the setup guide.</p></div></section>
+
+<style>
+.hero{background:var(--deep);color:#fff;border-radius:28px;padding:28px 22px 30px;margin-top:6px;position:relative;overflow:hidden;min-height:250px}
+.hero h2{font-size:44px;max-width:9ch}.hero p{font-size:17px;max-width:24ch;opacity:.9}
+.hero svg{position:absolute;right:-36px;bottom:-30px;width:210px}
+.rules{list-style:none;padding:0;margin:16px 0}.rules li{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}.rules b{color:var(--acc);min-width:64px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600}.chk input{width:22px;height:22px;flex:none;margin-top:3px}
+.legal{font-size:13px;text-align:center}.legal a{color:var(--mute)}
+</style>
+<section id="s-welcome" class="scr hide">
+<div class="hero"><h2>From single to mingle</h2><p>A warm, safe place for the LGBTQ+ community to meet.</p>
+<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="78" cy="112" r="62" fill="#ff5a5f"/><circle cx="124" cy="88" r="62" fill="none" stroke="#ffd2c4" stroke-width="10"/><circle cx="101" cy="100" r="8" fill="#f5b301"/></svg></div>
+<ul class="rules">
+<li><b>18+</b><span>Adults only. No exceptions.</span></li>
+<li><b>Be you</b><span>Use a nickname. Photos are optional and can stay blurred until you match.</span></li>
+<li><b>Respect</b><span>No harassment, pressure, scams or outing anyone. Report and block are always one tap away.</span></li>
+</ul>
+<form id="loginF" novalidate>
+<label for="email">Your email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+<label class="chk" style="margin-top:12px"><input type="checkbox" id="agree"> I am 18 or older and I agree to the Terms and Privacy Policy.</label>
+<p><button class="p" type="submit" id="loginBtn" style="width:100%">Send me a sign-in link</button></p>
+<p id="loginMsg" style="font-weight:700;text-align:center"></p>
+</form>
+<p class="legal"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+</section>
+
+<style>
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tag{min-height:38px;padding:0 14px;font-size:14px;font-weight:600;background:var(--card);border:1.5px solid var(--line)}.tag.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ph{display:flex;gap:14px;align-items:center}.ph .av{width:84px;height:84px;font-size:34px}
+</style>
+<section id="s-setup" class="scr hide">
+<h2 id="setupTitle" class="ttl">Your profile</h2>
+<p class="mute" style="margin:0">Only signed-in Minglr members can see it.</p>
+<form id="pform" novalidate>
+<div class="ph" style="margin-top:16px"><div id="phPrev"></div><div><input type="file" id="phFile" accept="image/jpeg,image/png,image/webp" class="hide"><button type="button" id="phPick">Add a photo (optional)</button> <button type="button" id="phDel" class="hide">Remove</button><br><small id="phNote">Your face is optional.</small></div></div>
+<label class="chk" style="margin-top:12px"><input type="checkbox" id="fBlur" checked> Keep my photo blurred until we match</label>
+<label for="fNick">Nickname</label><input id="fNick" maxlength="30" placeholder="e.g. Skye" required>
+<div class="row2"><div><label for="fAge">Age</label><input id="fAge" type="number" inputmode="numeric" min="18" max="99" required></div>
+<div><label for="fCity">City / area</label><input id="fCity" maxlength="60" placeholder="e.g. Berlin"></div></div>
+<div class="row2"><div><label for="fId">Identity (optional)</label><input id="fId" maxlength="40" placeholder="In your words"></div>
+<div><label for="fPron">Pronouns (optional)</label><input id="fPron" maxlength="30" placeholder="e.g. she/her"></div></div>
+<label for="fSeek">Looking for</label><select id="fSeek"><option>Friendship</option><option>Relationship</option><option>Open to both</option></select>
+<label for="fBio">About me</label><textarea id="fBio" rows="4" maxlength="500" placeholder="A few lines about you"></textarea>
+<label>Interests (up to 6)</label><div class="tags" id="fTags"></div>
+<p id="formErr" style="color:var(--acc);font-weight:700"></p>
+<button class="p" type="submit" id="saveBtn" style="width:100%">Save profile</button>
+</form>
+</section>
+
+<style>
+.deck{position:relative;height:min(64dvh,540px);margin-top:4px}
+.card{position:absolute;inset:0;background:var(--card);border-radius:28px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;touch-action:pan-y;user-select:none;transition:transform .3s ease;box-shadow:0 10px 30px rgb(60 20 50/.12)}
+.card.back{transform:scale(.95) translateY(14px);pointer-events:none}
+.card.static{position:relative;height:62dvh}
+.pic{flex:1;position:relative;display:grid;place-items:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}.pic img.blur{filter:blur(22px) saturate(1.2);transform:scale(1.15)}
+.pic .big{font:700 120px/1 Fredoka,sans-serif;color:#fff}
+.pic .seek{position:absolute;left:14px;top:14px;background:rgb(0 0 0/.45);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px}
+.pic .sup{position:absolute;right:14px;top:14px;background:var(--gold);color:#2a1a00;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.info{padding:16px 18px 18px}.info h3{font-size:28px}.info .sub{color:var(--mute);font-size:15px;margin:2px 0 8px}
+.info p{margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px}
+.stamp{position:absolute;top:24px;font:700 30px Fredoka;padding:2px 14px;border:4px solid;border-radius:12px;opacity:0;z-index:2}
+.stamp.l{left:20px;color:#2fbf71;transform:rotate(-12deg)}.stamp.n{right:20px;color:var(--acc);transform:rotate(12deg)}
+.acts{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:14px}
+.acts button{width:60px;height:60px;padding:0;font-size:24px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 4px 14px rgb(60 20 50/.1)}
+.acts .yes{background:var(--acc);color:#fff;border-color:var(--acc);width:74px;height:74px;font-size:30px}
+.acts .star{color:var(--gold)}
+.left{text-align:center;font-size:14px;margin:8px 0 0}
+.empty{text-align:center;padding:40px 18px}.empty h3{font-size:26px;margin-bottom:8px}
+.flag{background:none;min-height:36px;padding:0 10px;font-size:13px;color:var(--mute);text-decoration:underline}
+</style>
+<section id="s-discover" class="scr hide">
+<div class="deck" id="deck"></div>
+<div class="acts" id="acts"><button id="rwBtn" aria-label="Undo last skip" title="Undo last skip">↺</button><button id="noBtn" aria-label="Skip">✕</button><button class="yes" id="yesBtn" aria-label="Like">♥</button><button class="star" id="supBtn" aria-label="Super like" title="Super like (5 a day)">★</button></div>
+<p class="left mute" id="leftTxt"></p>
+<p style="text-align:center;margin:2px 0 0"><button class="flag" id="flagTop">Report or block this profile</button></p>
+</section>
+
+<style>
+.list{list-style:none;padding:0;margin:12px 0 0}
+.list li{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px;cursor:pointer}
+.list li>div:nth-child(2){flex:1}
+.av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 24px Fredoka;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.list b{display:block;font-size:17px}.list small{display:block}
+.upsell{background:var(--deep);color:#fff;border-radius:24px;padding:22px;margin-top:12px}.upsell h3{font-size:26px}.upsell ul{padding-left:20px}
+.blurgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.blurgrid div{aspect-ratio:3/4;border-radius:16px;background:linear-gradient(160deg,var(--acc),var(--deep));filter:blur(3px)}
+</style>
+<section id="s-likes" class="scr hide">
+<h2 class="ttl">Likes you</h2><p class="mute" style="margin:0" id="likesSub"></p>
+<div id="likesBody"></div>
+</section>
+
+<section id="s-matches" class="scr hide">
+<h2 class="ttl">Matches</h2>
+<p class="mute" style="margin:0">When you both like each other, you can chat here.</p>
+<ul class="list" id="mList"></ul>
+</section>
+
+<style>
+.chat{display:flex;flex-direction:column;height:calc(100dvh - 160px)}
+.chead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chead b{flex:1;font-size:18px}.chead button{min-height:38px;padding:0 12px;font-size:14px}
+#cAvW .av{width:42px;height:42px;font-size:18px}
+.msgs{flex:1;overflow-y:auto;padding:12px 2px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:8px 13px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
+.m.they{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m time{display:block;font-size:11px;opacity:.7}
+.send{display:flex;gap:8px;padding-top:8px}.send textarea{resize:none;height:48px}
+.menu{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+</style>
+<section id="s-chat" class="scr hide"><div class="chat">
+<div class="chead"><button id="backBtn" aria-label="Back">←</button><div id="cAvW"></div><b id="cName"></b><button id="cMenuBtn" aria-label="More">⋯</button></div>
+<div class="menu hide" id="cMenu"><button id="cView">View profile</button><button id="cUnmatch">Unmatch</button><button id="cReport">Report / block</button></div>
+<div class="msgs" id="msgs"></div>
+<form class="send" id="sendF"><textarea id="sendT" maxlength="1000" placeholder="Say hi…" aria-label="Message"></textarea><button class="p" type="submit">Send</button></form>
+</div></section>
+
+<section id="s-me" class="scr hide">
+<div id="meCard" style="margin-top:6px"></div>
+<div id="meProBox"></div>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><button class="p" id="editBtn">Edit profile</button><button id="outBtn">Sign out</button></p>
+<div class="panel" style="margin-top:16px"><h3 style="font-size:22px">Stay safe</h3>
+<ul style="padding-left:20px;margin:10px 0 0"><li>Chat here for a while before sharing your number or socials.</li><li>Meet first in a busy public place and tell a friend where you are.</li><li>Never send money. Block and report anyone who asks, threatens you or asks for intimate photos.</li><li>You can tap "Hide" at the top any time — double-tap the title to come back.</li></ul></div>
+<p class="legal" style="margin-top:18px"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <span id="supportTxt"></span></p>
+<p style="text-align:center"><button id="delMe" style="background:none;color:var(--acc);text-decoration:underline;padding:0">Delete my account</button></p>
+</section>
+
+<section id="s-disguise" class="scr hide">
+<h2 class="ttl">Today</h2>
+<ul style="line-height:2.2;padding-left:20px"><li>Groceries list</li><li>Pay the electricity bill</li><li>Finish the weekly report</li><li>Call the dentist</li></ul>
+</section>
+</main>
+
+<nav id="nav" class="hide"><button data-go="discover" class="on">Discover</button><button data-go="likes">Likes <span id="lkCount"></span></button><button data-go="matches">Chats <span id="mCount"></span></button><button data-go="me">Me</button></nav>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(20 8 20/.6);display:grid;place-items:center;padding:20px;z-index:20}
+.ov .panel{width:min(420px,100%);max-height:90dvh;overflow-y:auto}
+.match h2{font-size:42px;color:var(--acc);text-align:center}.pair{display:flex;justify-content:center;margin:18px 0}.pair .av{width:96px;height:96px;font-size:40px;border:4px solid var(--card)}.pair .av+.av{margin-left:-18px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:30;font-size:15px;max-width:90vw;text-align:center}
+.paywall h2{font-size:32px}.paywall ul{list-style:none;padding:0}.paywall li{padding:8px 0;border-bottom:1px solid var(--line)}.paywall li::before{content:"★ ";color:var(--gold)}
+</style>
+<div class="ov hide" id="ov"><div class="panel" id="ovBox"></div></div>
+<div class="toast hide" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const C=window.MINGLR||{};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TAGS=['Music','Books','Movies','Travel','Cooking','Poetry','Photography','Art','Gaming','Fitness','K-drama','Anime','Nature','Coffee','Dancing','Writing','Pets','Fashion'];
+const COLS=['#ff5a5f','#7b3fa0','#e8833a','#2f9e8f','#c2417a','#3d6bd8','#b8860b'];
+const REASONS=['Fake profile','Harassment or abusive messages','Seems under 18','Asking for money / scam','Threats or outing','Something else'];
+const ERR={DAILY_LIMIT:'You have used your 20 free likes for today.',PREMIUM_ONLY:'That is a Premium feature.',SUPER_LIMIT:'You have used today\'s 5 super likes.'};
+
+let sb=null,me=null,myEmail='',prof=null,premium=false,cur='loading',dragging=false,photoPath='',chatWith=null,chatSub=null,deck=[],matches=[],seen=new Set(),firstPass=true,editing=false;
+const P={}; // id -> profile cache
+
+const show=n=>{cur=n;document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='s-'+n));
+ $('#nav').classList.toggle('hide',!['discover','likes','matches','me'].includes(n));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===n));window.scrollTo(0,0)};
+let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hide'),2800)};
+const col=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return COLS[Math.abs(h)%COLS.length]};
+const ini=n=>esc(Array.from(String(n||'?').trim())[0]||'?');
+const url=path=>path?sb.storage.from('photos').getPublicUrl(path).data.publicUrl:'';
+const safeUrl=u=>/^https:\/\//.test(u)?esc(u):'';
+const av=(p,blur)=>`<div class="av" style="background:${col(p.id)}">${p.photo_path?`<img src="${safeUrl(url(p.photo_path))}" alt="" ${blur?'style="filter:blur(10px)"':''}>`:ini(p.nick)}</div>`;
+const errCode=e=>{const m=(e&&e.message)||'';for(const k of Object.keys(ERR))if(m.includes(k))return k;return ''};
+const closeOv=()=>$('#ov').classList.add('hide');
+const openOv=h=>{$('#ovBox').innerHTML=h;$('#ov').classList.remove('hide')};
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
+
+function cardHTML(p,{back=false,stat=false,matched=false}={}){const bl=p.blur!==false&&!matched&&p.id!==me;
+ return `<div class="card${back?' back':''}${stat?' static':''}" data-id="${esc(p.id)}"><span class="stamp l">LIKE</span><span class="stamp n">NOPE</span>
+ <div class="pic" style="background:${col(p.id)}">${p.photo_path?`<img src="${safeUrl(url(p.photo_path))}" alt="" draggable="false" class="${bl?'blur':''}">`:`<span class="big">${ini(p.nick)}</span>`}<span class="seek">${esc(p.seeking||'')}</span>${p._super?'<span class="sup">★ Super liked you</span>':''}</div>
+ <div class="info"><h3>${esc(p.nick)}, ${esc(p.age)}</h3><div class="sub">${[p.city,p.identity,p.pronouns].filter(Boolean).map(esc).join(' · ')}</div>${p.bio?`<p>${esc(p.bio)}</p>`:''}
+ <div class="chips">${(p.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></div>`}
+
+/* ---------- start ---------- */
+async function init(){
+ const t=setTimeout(()=>{$('#loadmsg').textContent='Still connecting… check your internet.'},10000);
+ if(!C.supabaseUrl||/PASTE/.test(C.supabaseUrl+C.supabaseAnonKey)||!window.supabase){clearTimeout(t);show('config');return}
+ sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+ $('#supportTxt').textContent=C.supportEmail&&!/PASTE/.test(C.supportEmail)?'Support: '+C.supportEmail:'';
+ const {data:{session}}=await sb.auth.getSession();clearTimeout(t);
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!me&&s)start(s);if(ev==='SIGNED_OUT'){me=null;show('welcome')}});
+ if(session)start(session);else show('welcome');
+}
+async function start(session){me=session.user.id;myEmail=session.user.email||'';$('#hideBtn').classList.remove('hide');
+ const {data,error}=await sb.from('profiles').select('*').eq('id',me).maybeSingle();
+ if(error){toast('Could not load your profile. Try again.');return}
+ prof=data;if(prof)P[me]=prof;
+ await loadPremium();
+ if(!prof){openSetup();return}
+ show('discover');loadDeck();loadMatches();loadLikes();
+ setInterval(()=>{if(document.visibilityState==='visible'){loadMatches();if(cur==='likes')loadLikes()}},30000);
+}
+async function loadPremium(){const {data}=await sb.rpc('am_premium');premium=!!data;$('#proPill').classList.add('hide');
+ $('#rwBtn').classList.toggle('hide',false);}
+
+/* ---------- sign in ---------- */
+$('#loginF').addEventListener('submit',async e=>{e.preventDefault();const email=$('#email').value.trim();
+ if(!$('#agree').checked){$('#loginMsg').textContent='Please confirm you are 18+ and accept the Terms.';return}
+ if(!/^\S+@\S+\.\S+$/.test(email)){$('#loginMsg').textContent='Please enter a valid email.';return}
+ $('#loginBtn').disabled=true;
+ const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+ $('#loginBtn').disabled=false;
+ $('#loginMsg').textContent=error?'Could not send the link: '+error.message:'Check your inbox — tap the link we sent to sign in.'});
+
+/* ---------- profile setup ---------- */
+const tagBox=$('#fTags');tagBox.innerHTML=TAGS.map(t=>`<button type="button" class="tag" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+tagBox.addEventListener('click',e=>{const b=e.target.closest('.tag');if(!b)return;if(!b.classList.contains('on')&&tagBox.querySelectorAll('.on').length>=6){toast('Pick up to 6');return}b.classList.toggle('on')});
+function phPrev(){$('#phPrev').innerHTML=av({id:me,nick:$('#fNick').value,photo_path:photoPath}).replace('class="av"','class="av" style="width:84px;height:84px;font-size:34px;background:'+col(me)+'"');$('#phDel').classList.toggle('hide',!photoPath)}
+function openSetup(){const p=prof;editing=!!p;$('#setupTitle').textContent=p?'Edit profile':'Your profile';
+ $('#fNick').value=p?.nick||'';$('#fAge').value=p?.age||'';$('#fCity').value=p?.city||'';$('#fId').value=p?.identity||'';$('#fPron').value=p?.pronouns||'';
+ $('#fSeek').value=p?.seeking||'Friendship';$('#fBio').value=p?.bio||'';$('#fBlur').checked=p?p.blur!==false:true;photoPath=p?.photo_path||'';
+ tagBox.querySelectorAll('.tag').forEach(b=>b.classList.toggle('on',(p?.tags||[]).includes(b.dataset.t)));
+ $('#formErr').textContent='';phPrev();show('setup')}
+$('#fNick').addEventListener('input',()=>{if(!photoPath)phPrev()});
+$('#phPick').addEventListener('click',()=>$('#phFile').click());
+$('#phDel').addEventListener('click',()=>{photoPath='';phPrev()});
+$('#phFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type)){toast('Use a JPG, PNG or WebP image');return}
+ if(f.size>5e6){toast('Photo must be under 5 MB');return}
+ $('#phNote').textContent='Uploading…';
+ const path=`${me}/${Date.now()}.${f.type.split('/')[1]}`;
+ const {error}=await sb.storage.from('photos').upload(path,f,{contentType:f.type});
+ if(error){$('#phNote').textContent='Upload failed: '+error.message;return}
+ photoPath=path;$('#phNote').textContent='Photo added';phPrev()});
+$('#pform').addEventListener('submit',async e=>{e.preventDefault();
+ const nick=$('#fNick').value.trim(),age=parseInt($('#fAge').value,10);
+ if(nick.length<2){$('#formErr').textContent='Pick a nickname (at least 2 letters).';return}
+ if(!(age>=18&&age<=99)){$('#formErr').textContent='Minglr is for adults 18+ only.';return}
+ const d={id:me,nick,age,city:$('#fCity').value.trim()||null,identity:$('#fId').value.trim()||null,pronouns:$('#fPron').value.trim()||null,seeking:$('#fSeek').value,
+  bio:$('#fBio').value.trim()||null,tags:[...tagBox.querySelectorAll('.on')].map(b=>b.dataset.t),photo_path:photoPath||null,blur:$('#fBlur').checked};
+ $('#saveBtn').disabled=true;
+ const old=prof?.photo_path;
+ const {data,error}=await sb.from('profiles').upsert(d).select().single();
+ $('#saveBtn').disabled=false;
+ if(error){$('#formErr').textContent='Could not save: '+error.message;return}
+ if(old&&old!==data.photo_path)sb.storage.from('photos').remove([old]);
+ const first=!prof;prof=data;P[me]=data;toast(first?'Welcome to Minglr, '+nick+'!':'Profile updated');
+ if(first){show('discover');loadDeck();loadMatches();loadLikes()}else{show('me');renderMe()}});
+
+/* ---------- discover ---------- */
+async function loadDeck(){const [{data,error},left]=await Promise.all([sb.rpc('get_deck',{n:30}),sb.rpc('likes_left_today')]);
+ if(error){toast('Could not load profiles');return}
+ deck=(data||[]);deck.forEach(p=>P[p.id]=p);setLeft(left.data);renderDeck()}
+function setLeft(n){$('#leftTxt').textContent=n===-1?'Unlimited likes — Minglr is free':(typeof n==='number'?`${n} free likes left today`:'')}
+function renderDeck(){const ids=deck.slice(0,2),box=$('#deck');
+ $('#acts').classList.toggle('hide',!ids.length);$('#flagTop').classList.toggle('hide',!ids.length);
+ if(!ids.length){box.innerHTML=`<div class="empty panel"><h3>You're all caught up</h3><p class="mute">New people join every day. Check back soon${premium?'':', or see who already likes you in the Likes tab'}.</p><p><button id="reDeck">Refresh</button></p></div>`;$('#reDeck').onclick=loadDeck;return}
+ if(box.querySelector('.card:not(.back)')?.dataset.id===ids[0].id&&box.querySelectorAll('.card').length===ids.length)return;
+ box.innerHTML=ids.slice().reverse().map((p,i)=>cardHTML(p,{back:ids.length===2&&i===0})).join('');bindDrag()}
+const top=()=>deck[0];
+function fly(dir,cb){const c=$('#deck .card:not(.back)');if(!c)return;c.style.transition='transform .35s ease';c.style.transform=`translateX(${dir*130}%) rotate(${dir*22}deg)`;setTimeout(cb,280)}
+function snapBack(){const c=$('#deck .card:not(.back)');if(!c)return;c.style.transition='transform .3s ease';c.style.transform='';c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}
+function bindDrag(){const c=$('#deck .card:not(.back)');if(!c)return;let x0=0,dx=0,on=false;
+ c.addEventListener('pointerdown',e=>{on=true;dragging=true;x0=e.clientX;dx=0;c.style.transition='none';c.setPointerCapture(e.pointerId)});
+ c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;c.querySelector('.l').style.opacity=Math.max(0,dx/100);c.querySelector('.n').style.opacity=Math.max(0,-dx/100)});
+ const end=()=>{if(!on)return;on=false;dragging=false;if(dx>100)like(false);else if(dx<-100)skip();else snapBack()};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+let busy=false;
+async function like(sup){const p=top();if(!p||busy)return;
+ if(sup&&!premium){paywall('Super likes put you at the top of their deck.');return}
+ busy=true;const {error}=await sb.from('likes').insert({liker:me,liked:p.id,super:!!sup});
+ if(error){busy=false;snapBack();const k=errCode(error);if(k==='DAILY_LIMIT'||k==='PREMIUM_ONLY')paywall(ERR[k]);else toast(ERR[k]||'Could not like. Try again.');return}
+ fly(1,async()=>{deck.shift();renderDeck();busy=false;
+  sb.rpc('likes_left_today').then(r=>setLeft(r.data));
+  const {data:m}=await sb.rpc('check_match',{other:p.id});if(m){seen.add(p.id);matchPop(p);loadMatches()}
+  if(deck.length<3)loadDeck()})}
+async function skip(){const p=top();if(!p||busy)return;busy=true;
+ const {error}=await sb.from('skips').upsert({skipper:me,skipped:p.id});
+ if(error){busy=false;snapBack();toast('Could not skip. Try again.');return}
+ fly(-1,()=>{deck.shift();renderDeck();busy=false;if(deck.length<3)loadDeck()})}
+async function rewind(){if(!premium){paywall('Undo a skip you didn\'t mean.');return}
+ const {data,error}=await sb.rpc('rewind');if(error||!data){toast('Nothing to undo');return}
+ const {data:p}=await sb.from('profiles').select('*').eq('id',data).maybeSingle();if(p){P[p.id]=p;deck.unshift(p);$('#deck').innerHTML='';renderDeck()}}
+$('#yesBtn').addEventListener('click',()=>like(false));$('#supBtn').addEventListener('click',()=>like(true));$('#noBtn').addEventListener('click',skip);$('#rwBtn').addEventListener('click',rewind);
+$('#flagTop').addEventListener('click',()=>{const p=top();if(p)reportBox(p)});
+document.addEventListener('keydown',e=>{if(cur!=='discover'||!$('#ov').classList.contains('hide'))return;if(e.key==='ArrowRight')like(false);if(e.key==='ArrowLeft')skip()});
+
+function matchPop(p){openOv(`<div class="match"><h2>It's a match!</h2><p style="text-align:center">You and ${esc(p.nick)} like each other.</p><div class="pair">${av(prof)}${av(p)}</div>
+ <p style="display:flex;gap:10px"><button class="p" id="goChat" style="flex:1">Say hi</button><button id="later" style="flex:1">Later</button></p></div>`);
+ $('#goChat').onclick=()=>{closeOv();openChat(p)};$('#later').onclick=closeOv}
+
+/* ---------- likes you ---------- */
+async function loadLikes(){const {data:n}=await sb.rpc('liked_me_count');const c=n||0;$('#lkCount').textContent=c?`(${c})`:'';
+ if(cur!=='likes')return;
+ $('#likesSub').textContent=c?`${c} ${c===1?'person likes':'people like'} you`:'No new likes yet';
+ if(!premium){$('#likesBody').innerHTML=(c?`<div class="blurgrid">${'<div></div>'.repeat(Math.min(c,6))}</div>`:'')+upsellHTML('See everyone who likes you and match instantly.');bindUpsell();return}
+ const {data,error}=await sb.rpc('get_likers');if(error){toast('Could not load likes');return}
+ (data||[]).forEach(p=>P[p.id]=p);
+ $('#likesBody').innerHTML=data&&data.length?`<ul class="list">${data.map(p=>`<li data-id="${esc(p.id)}">${av(p,p.blur!==false)}<div><b>${esc(p.nick)}, ${esc(p.age)}</b><small>${esc(p.city||p.seeking||'')}</small></div><button class="p" data-likeback="${esc(p.id)}">♥</button></li>`).join('')}</ul>`:'<p class="panel" style="margin-top:12px">When someone likes you, they show up here.</p>'}
+$('#likesBody').addEventListener('click',async e=>{const id=e.target.dataset?.likeback;const li=e.target.closest('li[data-id]');
+ if(id){const {error}=await sb.from('likes').insert({liker:me,liked:id});if(error){toast(ERR[errCode(error)]||'Could not like');return}const p=P[id];deck=deck.filter(x=>x.id!==id);matchPop(p);loadMatches();loadLikes();return}
+ if(li){const p=P[li.dataset.id];openOv(cardHTML(p,{stat:true})+'<p><button id="x" style="width:100%;margin-top:10px">Close</button></p>');$('#x').onclick=closeOv}});
+
+/* ---------- matches & chat ---------- */
+async function loadMatches(){const {data,error}=await sb.rpc('get_matches');if(error)return;matches=data||[];matches.forEach(p=>P[p.id]=p);
+ if(firstPass){matches.forEach(p=>seen.add(p.id));firstPass=false}
+ else for(const p of matches)if(!seen.has(p.id)){seen.add(p.id);if(cur!=='chat'&&$('#ov').classList.contains('hide'))matchPop(p)}
+ $('#mCount').textContent=matches.length?`(${matches.length})`:'';renderMatches()}
+function renderMatches(){$('#mList').innerHTML=matches.length?matches.map(p=>`<li data-id="${esc(p.id)}">${av(p)}<div><b>${esc(p.nick)}, ${esc(p.age)}</b><small>${esc(p.city||p.seeking||'')}</small></div></li>`).join('')
+ :`<li style="cursor:default;display:block"><b>No matches yet</b><small>Like people in Discover — when they like you back, they appear here.</small></li>`}
+$('#mList').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(li)openChat(P[li.dataset.id])});
+const fmt=t=>new Date(t).toLocaleString([], {hour:'numeric',minute:'2-digit',day:'numeric',month:'short'});
+let msgs=[];
+function drawMsgs(p){const el=$('#msgs');const near=el.scrollHeight-el.scrollTop-el.clientHeight<120;
+ el.innerHTML=msgs.length?msgs.map(m=>`<div class="m ${m.sender===me?'me':'they'}">${esc(m.body)}<time>${esc(fmt(m.created_at))}</time></div>`).join(''):`<p class="mute" style="text-align:center">Break the ice! ${esc(p.nick)} is into ${esc((p.tags||[]).join(', ')||'…ask them!')}</p>`;
+ if(near||msgs.length<20)el.scrollTop=el.scrollHeight}
+async function openChat(p){if(!p)return;closeChat();chatWith=p.id;$('#cName').textContent=p.nick;$('#cAvW').innerHTML=av(p);$('#cMenu').classList.add('hide');
+ $('#msgs').innerHTML='<p class="mute" style="text-align:center">Loading…</p>';show('chat');
+ const {data,error}=await sb.from('messages').select('*').or(`and(sender.eq.${me},receiver.eq.${p.id}),and(sender.eq.${p.id},receiver.eq.${me})`).order('created_at',{ascending:false}).limit(200);
+ if(chatWith!==p.id)return;if(error){toast('Could not load messages');return}
+ msgs=(data||[]).reverse();drawMsgs(p);
+ chatSub=sb.channel('chat-'+me+'-'+p.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver=eq.${me}`},pl=>{
+  const m=pl.new;if(m.sender===chatWith&&!msgs.some(x=>x.id===m.id)){msgs.push(m);drawMsgs(p)}}).subscribe()}
+function closeChat(){if(chatSub){sb.removeChannel(chatSub);chatSub=null}chatWith=null;msgs=[]}
+$('#backBtn').addEventListener('click',()=>{closeChat();show('matches')});
+$('#cMenuBtn').addEventListener('click',()=>$('#cMenu').classList.toggle('hide'));
+$('#cView').addEventListener('click',()=>{openOv(cardHTML(P[chatWith],{stat:true,matched:true})+'<p><button id="x" style="width:100%;margin-top:10px">Close</button></p>');$('#x').onclick=closeOv});
+$('#cUnmatch').addEventListener('click',()=>{const id=chatWith;openOv(`<h3 style="font-size:24px">Unmatch ${esc(P[id]?.nick)}?</h3><p>You won't be able to chat anymore.</p><p style="display:flex;gap:10px"><button class="p" id="y" style="flex:1">Unmatch</button><button id="n" style="flex:1">Cancel</button></p>`);
+ $('#n').onclick=closeOv;$('#y').onclick=async()=>{closeOv();await sb.from('likes').delete().eq('liker',me).eq('liked',id);await sb.from('skips').upsert({skipper:me,skipped:id});closeChat();show('matches');loadMatches()}});
+$('#cReport').addEventListener('click',()=>reportBox(P[chatWith]));
+$('#sendF').addEventListener('submit',async e=>{e.preventDefault();const t=$('#sendT').value.trim();if(!t||!chatWith)return;$('#sendT').value='';
+ const {data,error}=await sb.from('messages').insert({sender:me,receiver:chatWith,body:t.slice(0,1000)}).select().single();
+ if(error){$('#sendT').value=t;toast('Message not sent. You may no longer be matched.');return}
+ msgs.push(data);drawMsgs(P[chatWith])});
+$('#sendT').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sendF').requestSubmit()}});
+
+/* ---------- report & block ---------- */
+function reportBox(p){if(!p)return;
+ openOv(`<h3 style="font-size:24px">Report ${esc(p.nick)}</h3><p class="mute">They won't know who reported them.</p>
+ <label for="rr">Reason</label><select id="rr">${REASONS.map(r=>`<option>${esc(r)}</option>`).join('')}</select>
+ <label for="rn">Tell us more (optional)</label><textarea id="rn" rows="3" maxlength="1000"></textarea>
+ <label class="chk" style="margin-top:12px"><input type="checkbox" id="rb" checked> Also block them</label>
+ <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="p" id="rs" style="flex:1">Send report</button><button id="ob" style="flex:1">Just block</button><button id="rc" style="flex:1">Cancel</button></p>`);
+ $('#rc').onclick=closeOv;$('#ob').onclick=()=>{closeOv();block(p.id)};
+ $('#rs').onclick=async()=>{const b=$('#rb').checked;const {error}=await sb.from('reports').insert({reporter:me,target:p.id,reason:$('#rr').value,note:$('#rn').value.trim()||null});closeOv();
+  toast(error?'Could not send the report':'Report sent. Thank you for keeping Minglr safe.');if(b)block(p.id)}}
+async function block(id){const {error}=await sb.from('blocks').upsert({blocker:me,blocked:id});if(error){toast('Could not block');return}
+ deck=deck.filter(x=>x.id!==id);if(chatWith===id){closeChat();show('matches')}renderDeck();loadMatches();loadLikes();toast('Blocked. They can no longer see you.')}
+
+/* ---------- premium ---------- */
+const perks=['Unlimited likes (free: 20 a day)','See who already likes you','5 super likes a day','Undo a skip'];
+const upsellHTML=why=>`<div class="upsell"><h3>Minglr Premium</h3><p>${esc(why)}</p><ul>${perks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="g" data-up style="width:100%">Get Premium · ${esc(C.premiumPrice||'')}</button></div>`;
+function bindUpsell(){document.querySelectorAll('[data-up]').forEach(b=>b.onclick=buy)}
+function paywall(why){openOv(`<div class="paywall"><h2>Go Premium</h2><p>${esc(why)}</p><ul>${perks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <p><button class="g" id="buyBtn" style="width:100%">Get Premium · ${esc(C.premiumPrice||'')}</button></p><p><button id="nt" style="width:100%">Not now</button></p><p class="mute" style="font-size:13px">Billed monthly. Cancel any time. Payments are handled securely by Paddle.</p></div>`);
+ $('#buyBtn').onclick=()=>{closeOv();buy()};$('#nt').onclick=closeOv}
+function buy(){if(!window.Paddle||!C.paddlePriceId||/PASTE/.test(C.paddlePriceId)){toast('Payments are not set up yet.');return}
+ try{Paddle.Checkout.open({items:[{priceId:C.paddlePriceId,quantity:1}],customer:myEmail?{email:myEmail}:undefined,customData:{user_id:me}})}catch(e){toast('Could not open checkout')}}
+async function afterPay(){toast('Thank you! Activating Premium…');for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,3000));await loadPremium();if(premium){toast('Premium is on 🎉');loadDeck();loadLikes();if(cur==='me')renderMe();return}}toast('Payment received. Premium will turn on within a few minutes.')}
+
+/* ---------- me ---------- */
+function renderMe(){if(!prof)return;$('#meCard').innerHTML=cardHTML(prof,{stat:true});
+ $('#meProBox').innerHTML=''}
+$('#editBtn').addEventListener('click',openSetup);
+$('#outBtn').addEventListener('click',async()=>{closeChat();await sb.auth.signOut();location.reload()});
+$('#delMe').addEventListener('click',()=>{openOv(`<h3 style="font-size:24px">Delete your account?</h3><p>Your profile, likes, matches and messages are deleted for good.</p><p style="display:flex;gap:10px"><button class="p" id="y" style="flex:1">Delete forever</button><button id="n" style="flex:1">Cancel</button></p>`);
+ $('#n').onclick=closeOv;$('#y').onclick=async()=>{closeOv();if(prof?.photo_path)await sb.storage.from('photos').remove([prof.photo_path]);
+  const {error}=await sb.rpc('delete_me');if(error){toast('Could not delete: '+error.message);return}await sb.auth.signOut();location.reload()}});
+
+/* ---------- nav & quick hide ---------- */
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;const g=b.dataset.go;show(g);if(g==='discover')renderDeck();if(g==='likes')loadLikes();if(g==='matches')loadMatches();if(g==='me')renderMe()});
+let before='discover';
+$('#hideBtn').addEventListener('click',()=>{closeOv();before=cur==='disguise'?before:cur;if(chatWith){closeChat();before='matches'}$('#brand').textContent='Notes';$('#hideBtn').classList.add('hide');$('#proPill').classList.add('hide');document.title='Notes';show('disguise')});
+let taps=0,tapT;$('#brand').addEventListener('click',()=>{if(cur!=='disguise')return;taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,500);if(taps<2)return;taps=0;
+ $('#brand').textContent='Minglr';document.title='Minglr — from single to mingle';$('#hideBtn').classList.remove('hide');show(before);if(before==='discover')renderDeck();if(before==='matches')loadMatches()});
+
+init().catch(e=>{console.error(e);show('config')});
+}
+</script>
+</body>
+</html>
